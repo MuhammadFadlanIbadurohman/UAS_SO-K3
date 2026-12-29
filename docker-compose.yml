@@ -1,0 +1,33 @@
+mhs@srv-akademik-250660121045:~/proyek-siakad$ cat docker-compose.yml
+services:
+  api:
+    build: ./api
+    container_name: mini-siakad-api
+    environment:
+      - DB_PATH=/data/siakad.db
+    volumes:
+      - /mnt/btrfs_nilai/data_aktif:/data
+    cpus: 0.5
+    mem_limit: 128m
+    restart: unless-stopped
+    networks:
+      - siakad-net
+
+  nginx:
+    image: nginx:alpine
+    container_name: mini-siakad-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+    cpus: 0.25
+    mem_limit: 64m
+    restart: unless-stopped
+    networks:
+      - siakad-net
+
+networks:
+  siakad-net:
+    driver: bridge
